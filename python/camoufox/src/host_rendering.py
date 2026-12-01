@@ -130,12 +130,13 @@ def _probe_host_gpu(
     # which then shuts the browser down. The child imports this same package:
     # PYTHONPATH names the directory holding camoucore when it is installed
     # there; an editable install maps it in the child's interpreter as here.
+    # Exclude the working directory, which may contain a checkout named camoucore.
     child_env = dict(os.environ)
     holder = Path(__file__).resolve().parents[2]
     if (holder / 'camoucore').is_dir():
         child_env['PYTHONPATH'] = os.pathsep.join(filter(None, (str(holder), child_env.get('PYTHONPATH'))))
     child = subprocess.Popen(
-        [sys.executable, '-m', 'camoucore.camoufox.host_rendering'],
+        [sys.executable, '-P', '-m', 'camoucore.camoufox.host_rendering'],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

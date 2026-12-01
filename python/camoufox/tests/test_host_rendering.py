@@ -283,6 +283,14 @@ def test_the_host_gpu_probe_reports_why_the_browser_did_not_start(monkeypatch):
         host_gpu("/nonexistent/firefox", True, {}, {})
 
 
+def test_the_probe_ignores_a_checkout_namespace_in_the_working_directory(tmp_path, monkeypatch):
+    (tmp_path / "camoucore").mkdir()
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(host_rendering, "_PROBED", {})
+    with pytest.raises(RuntimeError, match="Failed to launch"):
+        host_gpu("/nonexistent/firefox", True, {}, {})
+
+
 
 def browser_on_host(gpu):
     browser = mock.MagicMock()

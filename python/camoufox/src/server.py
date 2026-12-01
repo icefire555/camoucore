@@ -62,8 +62,6 @@ def launch_server(**kwargs) -> NoReturn:
     rather than accepting them and silently launching a throwaway profile.
     """
     kwargs = with_defaults(kwargs)
-    # The client drives the pages, so this process has nothing to report on.
-    kwargs.pop('telemetry', None)
     for unsupported in ('persistent_context', 'user_data_dir'):
         if kwargs.get(unsupported):
             raise ValueError(

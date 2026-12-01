@@ -6,13 +6,15 @@
 // compiled modules.
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { LAUNCHERS, PYTHON } from "./launchers.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 async function copy(module, from, to) {
-	const { DATA_FILES } = await import(path.join(ROOT, "dist", module));
+	const { DATA_FILES } = await import(
+		pathToFileURL(path.join(ROOT, "dist", module)).href
+	);
 	fs.rmSync(to, { recursive: true, force: true });
 	for (const name of DATA_FILES) {
 		fs.mkdirSync(path.dirname(path.join(to, name)), { recursive: true });

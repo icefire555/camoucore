@@ -326,25 +326,12 @@ display is 1920x1080 unless `CAMOUFOX_VIRTUAL_DISPLAY_SIZE` says otherwise.
 
 ### Telemetry
 
-Camoufox counts how often anti-bot providers let the browser through, so that
-the success rates of proxy providers can be published, against no proxy, on the
-Camoufox website. Every 10 minutes and when the browser closes, it sends:
-
-- per provider (Cloudflare, Turnstile, DataDome, Akamai, PerimeterX, Kasada,
-  Imperva, AWS WAF, hCaptcha, reCAPTCHA, Arkose Labs, Queue-it, F5 Shape,
-  ThreatMetrix, Google BotGuard), the number of encounters that ended in
-  success, a challenge, a block, or an outcome the browser cannot see;
-- the launcher (`camoufox`), its version, the browser version, whether the identity
-  claims another OS than this machine's, whether the launch is a passthrough
-  one, and the proxy provider's domain only
-  (`example.com`, or `none`).
-
-It never sends URLs, sites, page content, cookies, IP addresses, the proxy's
-username, password, host or port, or anything that identifies you or this
-machine. To turn it off, pass `telemetry=False`, set it to `false` in your
-defaults file, or set `CAMOUFOX_TELEMETRY=0` or `DO_NOT_TRACK=1`. A failure
-to report never affects the browser. `launch_server()` reports nothing: the
-client drives the pages.
+This branch removes Camoufox's anti-bot telemetry integration and reporter
+module. Launches do not watch pages for telemetry or send anti-bot reports,
+even when `CAMOUFOX_TELEMETRY=1` is inherited from the environment.
+Remove the obsolete `telemetry` option from launch calls and user defaults;
+unknown user-default options are rejected. The shared core's telemetry module
+remains available to other launchers, not to Camoufox's launch paths.
 
 ## Launch options
 
@@ -356,7 +343,6 @@ passed to Playwright's `firefox.launch()` (or `launch_persistent_context()`).
 | Option | Type | Default | Effect |
 |---|---|---|---|
 | `passthrough` | `bool` | `False` | Present this machine: no identity is drawn or injected. See [Passthrough](#passthrough). |
-| `telemetry` | `bool` | `True` | Report anti-bot outcomes. See [Telemetry](#telemetry). Not taken by `launch_options` or `launch_server`. |
 | `os` | `str` or `list[str]` | fpgen's real-world mix | `"windows"`, `"macos"`, `"linux"`, or a list to pick from. |
 | `headless` | `bool`, `"virtual"` or `"virtual-gpu"` | `False` | See [Headless modes](#headless-modes). |
 | `gpu` | `str` or `int` | `CAMOUFOX_GPU`, or the only GPU | The card for `headless="virtual-gpu"`. See [The GPU display](#the-gpu-display). Not taken by `launch_options`. |
