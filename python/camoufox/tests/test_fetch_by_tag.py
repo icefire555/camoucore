@@ -191,3 +191,19 @@ def test_an_unconfirmed_prerelease_fails_the_fetch(github, installs, monkeypatch
     assert result.exit_code != 0
     assert "Installation cancelled." in result.output
     assert installs == []
+
+
+def test_icefire_fork_pin_fetches_only_from_fork_release(github, installs, tmp_path):
+    served, requested = github
+    fork_tag_url = "https://api.github.com/repos/icefire555/camoufox/releases/tags/v161.0-beta.35"
+    (tmp_path / "browser-pin.json").write_text(json.dumps({
+        "tag": "v161.0-beta.35", "repo": "icefire555/camoufox", "repo_name": "Icefire",
+        "version": "161.0", "build": "beta.35",
+    }))
+    served[fork_tag_url] = _release(served, "v161.0-beta.35", "beta.35", version="161.0", prerelease=False)
+
+    result = CliRunner().invoke(cli.cli, ["fetch"])
+
+    assert result.exit_code == 0, result.output
+    assert _api_requests(requested) == [fork_tag_url]
+    assert installs == [("Icefire", "161.0-beta.35", True)]

@@ -37,4 +37,13 @@ browsers:
           max: "1"
         # Assume all browsers
 
+  - repo: icefire555/camoufox
+    name: Icefire
+    pattern: "{name}-{version}-{build}-{os}.{arch}.zip"
+    versions:
+      - python_library:
+          min: "0.5.0"
+          max: "1"
+        # Assume all browsers
+
 # GeoIP sources are camoucore's (camoucore/geoip.yml), shared by every launcher.
